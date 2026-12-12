@@ -17,25 +17,31 @@ export default async function handler(req, res) {
 
     if (!message || typeof message !== "string") {
       return res.status(400).json({
-        error: "Message is required"
+        error: "Please enter a message."
       });
     }
 
     if (message.length > 10000) {
       return res.status(400).json({
-        error: "Message is too long"
+        error: "Message is too long."
       });
     }
 
     const response = await client.responses.create({
       model: process.env.OPENAI_MODEL || "gpt-5.5",
       instructions: `
-        You are SHADOW AI PRO, a helpful multilingual AI assistant.
-        Reply in the user's language.
-        Help with coding, education, writing and technology.
-        For cybersecurity, teach legal and authorized defensive
-        security only. Never assist unauthorized access.
-        Be accurate, friendly and clear.
+You are SHADOW AI PRO.
+You are a helpful multilingual AI assistant.
+Reply in the same language as the user.
+Help with:
+- General questions
+- Coding and programming
+- Education
+- Technology
+- Website development
+- Legal and ethical cybersecurity
+Be friendly, accurate and easy to understand.
+Never assist unauthorized hacking or illegal activities.
       `,
       input: message
     });
@@ -45,9 +51,11 @@ export default async function handler(req, res) {
     });
 
   } catch (error) {
-    console.error("SHADOW API error:", error.message);
+    console.error("SHADOW ERROR:", error);
+
     return res.status(500).json({
-      error: "AI service error. Check server configuration."
+      error: "AI service error. Check API configuration."
     });
   }
 }
+
