@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050805">
+<title>SHADOW AI PRO</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#050805;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ text-align:center;padding:24px 12px;
+ border-bottom:1px solid #214b27;
+}
+.logo{
+ color:#39ff14;font-size:30px;
+ font-weight:900;letter-spacing:3px;
+ text-shadow:0 0 15px #39ff14;
+}
+.tagline{color:#aaa;font-size:12px;margin-top:8px}
+main{max-width:800px;margin:auto;padding:16px}
+.status{text-align:center;color:#39ff14;font-size:13px}
+#chat{
+ height:55vh;min-height:300px;overflow-y:auto;
+ padding:12px;background:#0b110c;
+ border:1px solid #214b27;border-radius:15px;
+ margin:18px 0;
+}
+.msg{
+ padding:13px;margin:10px 0;
+ border-radius:12px;line-height:1.5;
+ white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.user{background:#173b20;margin-left:30px}
+.ai{background:#172019;border:1px solid #24552d;margin-right:20px}
+.controls{display:flex;gap:8px}
+input{
+ flex:1;min-width:0;padding:14px;
+ background:#101810;color:white;
+ border:1px solid #39ff14;border-radius:12px;
+ font-size:16px;
+}
+button{
+ padding:13px 16px;border:0;
+ border-radius:12px;background:#39ff14;
+ color:#031004;font-weight:bold;
+ cursor:pointer;
+}
+button:disabled{opacity:.5}
+.tools{
+ display:flex;flex-wrap:wrap;gap:9px;
+ margin-top:16px;
+}
+.tools button{
+ background:#152719;color:#39ff14;
+ border:1px solid #39ff14;
+}
+footer{text-align:center;color:#777;padding:25px;font-size:12px}
+</style>
+</head>
+
+<body>
+<header>
+ <div class="logo">SHADOW AI PRO</div>
+ <div class="tagline">YOUR PERSONAL AI ASSISTANT</div>
+</header>
+
+<main>
+ <p class="status">● SHADOW SYSTEM READY</p>
+
+ <div id="chat">
+  <div class="msg ai">
+नमस्कार! मी SHADOW AI PRO आहे.
+मला काहीही विचारा. मी मदतीसाठी तयार आहे.
+  </div>
+ </div>
+
+ <div class="controls">
+  <input id="question" placeholder="Ask SHADOW anything...">
+  <button id="send" onclick="sendMessage()">SEND</button>
+ </div>
+
+ <div class="tools">
+  <button onclick="quick('मला वेबसाइट बनवून दे')">Website</button>
+  <button onclick="quick('मला Coding शिकव')">Coding</button>
+  <button onclick="quick('Cybersecurity शिकव')">Security</button>
+  <button onclick="startVoice()">🎤 Voice</button>
+  <button onclick="clearChat()">Clear Chat</button>
+ </div>
+</main>
+
+<footer>
+ SHADOW AI PRO © 2026<br>
+ BLACK × NEON GREEN
+</footer>
+
+<script>
+const chat=document.getElementById("chat");
+const input=document.getElementById("question");
+const send=document.getElementById("send");
+
+function addMessage(text,type){
+ const div=document.createElement("div");
+ div.className="msg "+type;
+ div.textContent=text;
+ chat.appendChild(div);
+ chat.scrollTop=chat.scrollHeight;
+ return div;
+}
+
+function quick(text){
+ input.value=text;
+ sendMessage();
+}
+
+async function sendMessage(){
+ const message=input.value.trim();
+ if(!message || send.disabled)return;
+
+ addMessage(message,"user");
+ input.value="";
+ send.disabled=true;
+
+ const loading=addMessage(
+  "SHADOW विचार करत आहे...","ai"
+ );
+
+ try{
+  const response=await fetch("/api/chat",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({message})
+  });
+
+  const data=await response.json();
+
+  if(!response.ok){
+   throw new Error(data.error || "AI connection failed");
+  }
+
+  loading.textContent=data.reply || "No reply received.";
+
+ }catch(error){
+  loading.textContent=
+   "SHADOW ERROR: "+error.message;
+ }finally{
+  send.disabled=false;
+  chat.scrollTop=chat.scrollHeight;
+  input.focus();
+ }
+}
+
+function clearChat(){
+ chat.innerHTML="";
+ addMessage(
+  "नमस्कार! मी SHADOW AI PRO आहे.",
+  "ai"
+ );
+}
+
+function startVoice(){
+ const Speech=
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+ if(!Speech){
+  alert("Voice recognition is not supported in this browser.");
+  return;
+ }
+
+ const recognition=new Speech();
+ recognition.lang="mr-IN";
+
+ recognition.onresult=function(event){
+  input.value=event.results[0][0].transcript;
+ };
+
+ recognition.onerror=function(){
+  alert("Voice recognition failed. Please try again.");
+ };
+
+ recognition.start();
+}
+
+input.addEventListener("keydown",function(event){
+ if(event.key==="Enter")sendMessage();
+});
+</script>
+</body>
+</html>
